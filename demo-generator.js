@@ -1,0 +1,25 @@
+(function(root){
+function generateMedicalDemo(anchor,seed=8040){
+ let state=seed>>>0;const rnd=()=>{state=(1664525*state+1013904223)>>>0;return state/4294967296},pick=a=>a[Math.floor(rnd()*a.length)],int=(a,b)=>a+Math.floor(rnd()*(b-a+1)),key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ const base=new Date(anchor+'T12:00:00'),start=new Date(base.getFullYear(),base.getMonth()-12,1,12),end=new Date(base);end.setDate(end.getDate()+30);
+ let seq=-100000,id=()=>seq--,patients=[],appointments=[],events=[],payments=[],products=[],moves=[],expenses=[],followups=[],contacts=[];
+ const first=['María','Carlos','Elena','José','Lucía','Andrés','Gabriela','Diego','Valeria','Luis','Camila','Mateo','Paola','Daniel','Sofía','Javier','Natalia','Rodrigo','Ana','Fernando','Isabel','Sergio','Carolina','Pablo','Daniela','Miguel','Laura','Alejandro','Patricia','Óscar'];
+ const last=['Fernández','Méndez','Vargas','Álvarez','Gómez','Rojas','Quispe','Mamani','Flores','Salazar','Rivera','Arce','Paredes','López','Morales','Castro','Soto','Aguilar','Ortiz','Romero','Torres','Suárez','Vega','Navarro','Mercado'];
+ for(let i=0;i<360;i++){let dob=key(new Date(base.getFullYear()-int(18,83),int(0,11),int(1,28)));patients.push({id:id(),name:pick(first)+' '+pick(last)+' '+pick(last),ci:'DEMO-'+String(i+1).padStart(6,'0'),dob,sex:i%2?'Masculino':'Femenino',insurance:pick(['Particular','Seguro privado','Seguro empresarial']),allergies:pick(['Ninguna conocida','Penicilina','Látex','No referidas']),surgeries:pick(['Ninguna registrada','Apendicectomía · 2018','Artroscopia · 2022']),phone:'DEMO-'+int(60000000,79999999),email:'paciente'+(i+1)+'@example.invalid',channel:pick(['Teléfono','WhatsApp','Correo']),contactConsent:rnd()>.2,source:'generated-8040'})}
+ const names=['Lidocaína 2% · vial 20 ml','Guantes estériles · par M','Jeringas 5 ml · unidad','Gasas estériles · paquete','Solución salina · bolsa 500 ml','Sutura · unidad'];
+ names.forEach((name,i)=>{for(let lot=0;lot<2;lot++){let received=key(new Date(start.getFullYear(),start.getMonth(),1)),p={id:id(),name,brand:pick(['Medifarma','Clinix','Protec']),lot:'GEN-'+(i+1)+'-'+String.fromCharCode(65+lot),received,expiry:key(new Date(end.getFullYear()+1,11,28)),purchaseQty:1200,purchaseTotal:1200*[18,4,2,3,12,15][i],unitCost:[18,4,2,3,12,15][i],stock:1200,min:20,source:'generated-8040'};products.push(p);moves.push({date:received,time:'07:00',product:p.id,lot:p.lot,qty:1200,unitCost:p.unitCost,text:'Compra de lote de demostración',source:'generated-8040'})}});
+ let cursor=new Date(start);
+ while(cursor<=end){let date=key(cursor),past=date<anchor,today=date===anchor;if(cursor.getDay()!==0&&cursor.getDay()!==6){let count=int(3,7);for(let j=0;j<count;j++){
+  let p=pick(patients),appt={id:id(),patient:p.id,date,time:String(8+Math.floor(j/2)).padStart(2,'0')+':'+(j%2?'30':'00'),reason:pick(['Primera consulta','Seguimiento','Revisión de procedimiento']),status:past?(rnd()<.12?'No asistió':'Atendido'):'Confirmada',source:'generated-8040'};appointments.push(appt);
+  if(appt.status==='Atendido'){let price=appt.reason==='Primera consulta'?350:300,discount=rnd()<.12?pick([10,20,50]):0,total=price*(1-discount/100),used=[];
+   if(rnd()<.65){let batch=pick(products),qty=int(1,3);batch.stock-=qty;used.push({id:batch.id,qty,lot:batch.lot,unitCost:batch.unitCost});moves.push({date,time:appt.time,product:batch.id,lot:batch.lot,qty:-qty,patient:p.id,unitCost:batch.unitCost,text:'Consumo asociado a atención',source:'generated-8040'})}
+   let e={id:id(),appointment:appt.id,patient:p.id,date,type:appt.reason,reason:appt.reason,notes:pick(['Control realizado. Evolución favorable.','Valoración y revisión de antecedentes.','Se explica el plan y se recomienda control.']),price,discount,discountReason:discount?'Descuento autorizado de demostración':'',total,paid:0,used,source:'generated-8040'};events.push(e);
+   let pay=rnd();if(pay<.94){let amount=pay<.07?total/2:total;e.paid=amount;payments.push({id:id(),event:e.id,date,amount,method:pick(['Efectivo','QR','Tarjeta']),reference:'GEN-'+Math.abs(e.id),source:'generated-8040'})}
+   if(rnd()<.08)followups.push({id:id(),patient:p.id,type:pick(['Cirugía','Tratamiento','Control / llamada']),recommended:date,due:key(new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate()+int(7,45))),detail:'Coordinar la recomendación indicada en consulta.',status:pick(['Por contactar','Contactado','Programado','Completado','Rechazado']),source:'generated-8040'});
+  }
+ }}cursor.setDate(cursor.getDate()+1)}
+ for(let m=new Date(start);m<=base;m.setMonth(m.getMonth()+1)){let date=key(m);for(const [category,amount] of [['Alquiler',int(1600,2200)],['Personal',int(2200,3200)],['Servicios y administración',int(300,800)]])expenses.push({id:id(),date,category,amount,source:'generated-8040'})}
+ return {patients,appointments,events,payments,products,moves,expenses,followups,contacts,seed,anchor}
+}
+if(typeof module!=='undefined')module.exports={generateMedicalDemo};else root.generateMedicalDemo=generateMedicalDemo;
+})(globalThis);
